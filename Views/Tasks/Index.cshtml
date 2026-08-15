@@ -1,0 +1,77 @@
+@model IEnumerable<TaskApp.Models.TaskItem>
+@{ ViewData["Title"] = "All Tasks"; }
+
+<div class="container mt-4">
+    <h2>Team Tasks</h2>
+    
+    <!-- Task Count Summary -->
+    <div class="alert alert-info">
+        <strong>Summary:</strong> @ViewBag.ToDoCount To Do | @ViewBag.InProgressCount In Progress | @ViewBag.DoneCount Done
+    </div>
+
+    <!-- Search and Filters -->
+    <form asp-action="Index" method="get" class="row mb-3">
+        <div class="col-md-3">
+            <input type="text" name="searchString" class="form-control" placeholder="Search by Title..." />
+        </div>
+        <div class="col-md-3">
+            <select name="statusFilter" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="To Do">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="assigneeFilter" class="form-control" placeholder="Filter by Assignee..." />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Filter / Search</button>
+        </div>
+    </form>
+
+    <a asp-action="Create" class="btn btn-success mb-3">+ Add New Task</a>
+
+    <!-- Task Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Assignee</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.AssigneeName</td>
+                        <td>@item.Priority</td>
+                        <td>@item.DueDate.ToShortDateString()</td>
+                        <td>
+                            <form asp-action="UpdateStatus" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <select name="newStatus" onchange="this.form.submit()" class="form-select form-select-sm">
+                                    <option value="To Do" selected="@(item.Status == "To Do")">To Do</option>
+                                    <option value="In Progress" selected="@(item.Status == "In Progress")">In Progress</option>
+                                    <option value="Done" selected="@(item.Status == "Done")">Done</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="Delete" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this task?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
